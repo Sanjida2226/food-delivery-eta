@@ -20,6 +20,12 @@ MENU = [  # name, restaurant, price, prep, category
  ("🍗 Fried Chicken","Chicken Point",280,18,"Chicken"),("🍜 Chicken Noodles","Noodle Bar",240,12,"Noodles"),
  ("🍛 Biryani","Dhaka Biryani",350,20,"Biryani"),("🥗 Fresh Salad","Healthy Bowl",180,8,"Healthy"),
  ("🍣 Sushi Platter","Sushi Corner",850,28,"Sushi"),("🍰 Chocolate Cake","Sweet Home",220,10,"Dessert"),
+ ("🍔 Chicken Burger","Burger Lab",250,12,"Burger"),("🍕 BBQ Pizza","Pizza Hut Style",750,27,"Pizza"),
+ ("🍗 Chicken Wings","KFC Style",320,16,"Chicken"),("🍜 Beef Ramen","Ramen House",420,18,"Noodles"),
+ ("🍛 Kacchi Biryani","Sultans Dine Style",480,25,"Biryani"),("🥙 Shawarma","Arabian Kitchen",200,10,"Healthy"),
+ ("🍱 Bento Box","Tokyo Table",620,22,"Sushi"),("🧁 Cupcake","Cake Studio",150,6,"Dessert"),
+ ("🌮 Tacos","Mexican Corner",300,14,"Burger"),("🥘 Butter Chicken","Indian Spice",450,24,"Chicken"),
+ ("🍝 Pasta Alfredo","Italian Table",380,17,"Noodles"),("☕ Cold Coffee","Coffee Day",180,5,"Dessert"),
 ]
 if "cart" not in st.session_state: st.session_state.cart = {}
 if "order" not in st.session_state: st.session_state.order = None
