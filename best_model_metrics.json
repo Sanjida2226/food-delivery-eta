@@ -1,0 +1,7 @@
+{
+  "winner": "Lasso Regression",
+  "best_params": "{'model__alpha': 0.05}",
+  "MAE": 6.152734616612178,
+  "RMSE": 9.085331694251353,
+  "R2": 0.8223652340353048
+}
