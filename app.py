@@ -15,25 +15,39 @@ div.stButton>button{background:#ff512f;color:white;border:0;border-radius:12px;f
 """, unsafe_allow_html=True)
 
 model = joblib.load("model.pkl")
-MENU = [
- ("🍔 Beef Burger","Sanjida Kitchen",320,15),("🍕 Cheese Pizza","Pizza House",650,25),
- ("🍗 Fried Chicken","Chicken Point",280,18),("🍜 Chicken Noodles","Noodle Bar",240,12),
- ("🍛 Biryani","Dhaka Biryani",350,20),("🥗 Fresh Salad","Healthy Bowl",180,8),
- ("🍣 Sushi Platter","Sushi Corner",850,28),("🍰 Chocolate Cake","Sweet Home",220,10),
+MENU = [  # name, restaurant, price, prep, category
+ ("🍔 Beef Burger","Sanjida Kitchen",320,15,"Burger"),("🍕 Cheese Pizza","Pizza House",650,25,"Pizza"),
+ ("🍗 Fried Chicken","Chicken Point",280,18,"Chicken"),("🍜 Chicken Noodles","Noodle Bar",240,12,"Noodles"),
+ ("🍛 Biryani","Dhaka Biryani",350,20,"Biryani"),("🥗 Fresh Salad","Healthy Bowl",180,8,"Healthy"),
+ ("🍣 Sushi Platter","Sushi Corner",850,28,"Sushi"),("🍰 Chocolate Cake","Sweet Home",220,10,"Dessert"),
 ]
 if "cart" not in st.session_state: st.session_state.cart = {}
 if "order" not in st.session_state: st.session_state.order = None
+if "history" not in st.session_state: st.session_state.history = []
+if "fav" not in st.session_state: st.session_state.fav = set()
 
 tab1, tab2, tab3 = st.tabs(["🏠 Home / Menu","🛒 Cart & Checkout","🛵 Track Order"])
 with tab1:
     st.subheader("Popular Restaurants Near You")
+    search = st.text_input("🔍 Search food or restaurant")
+    cats = ["All"] + sorted(set(m[4] for m in MENU))
+    cat = st.selectbox("Category", cats)
+    sort = st.selectbox("Sort by", ["Popular","Price: Low to High","Price: High to Low","Fastest Prep"])
+    items = [m for m in MENU if (cat=="All" or m[4]==cat) and (search.lower() in m[0].lower() or search.lower() in m[1].lower())]
+    if sort=="Price: Low to High": items.sort(key=lambda x:x[2])
+    if sort=="Price: High to Low": items.sort(key=lambda x:-x[2])
+    if sort=="Fastest Prep": items.sort(key=lambda x:x[3])
+    if not items: st.warning("Kono khabar pawa jay nai.")
     cols = st.columns(4)
-    for i,(name,rest,price,prep) in enumerate(MENU):
+    for i,(name,rest,price,prep,category) in enumerate(items):
         with cols[i%4]:
             st.markdown(f'<div class="card"><h3>{name}</h3><p>{rest}</p><p class="price">৳{price}</p><p>⏱️ Prep {prep} min</p></div>', unsafe_allow_html=True)
-            if st.button(f"Add to Cart", key=f"add{i}"):
-                st.session_state.cart[name] = st.session_state.cart.get(name,0)+1
-                st.success(f"{name} added!")
+            qty = st.number_input("Qty",1,10,1,key=f"qty{name}")
+            if st.button(f"Add to Cart", key=f"add{name}"):
+                st.session_state.cart[name] = st.session_state.cart.get(name,0)+int(qty)
+                st.success(f"{name} ×{qty} added!")
+            if st.button("❤️ Favorite" if name not in st.session_state.fav else "💔 Unfavorite", key=f"fav{name}"):
+                st.session_state.fav.symmetric_difference_update({name}); st.rerun()
     st.info(f"🛒 Cart e {sum(st.session_state.cart.values())} ta item ase. Cart & Checkout tab e jao.")
 
 with tab2:
@@ -46,7 +60,10 @@ with tab2:
             item=[m for m in MENU if m[0]==name][0]; total+=item[2]*qty; prep_max=max(prep_max,item[3])
             c1,c2,c3=st.columns([3,1,1]); c1.write(f"{name} × {qty}"); c2.write(f"৳{item[2]*qty}")
             if c3.button("Remove",key=f"rm{name}"): del st.session_state.cart[name]; st.rerun()
-        st.markdown(f"### Subtotal: ৳{total}")
+        promo = st.text_input("Promo Code (try FOOD10 / FREEDEL)")
+        discount = round(total*0.10) if promo.strip().upper()=="FOOD10" else 0
+        if discount: st.success(f"Promo applied! ৳{discount} discount")
+        st.markdown(f"### Subtotal: ৳{total}  ·  Discount: ৳{discount}  ·  Payable: ৳{total-discount}")
         st.subheader("📍 Delivery Details")
         customer=st.text_input("Your Name","Sanjida")
         address=st.text_input("Delivery Address","Chashara, Narayanganj")
@@ -54,15 +71,18 @@ with tab2:
         weather=st.selectbox("Weather",["Clear","Rainy","Foggy","Snowy","Windy"])
         traffic=st.selectbox("Traffic",["Low","Medium","High"])
         vehicle=st.selectbox("Vehicle",["Bike","Scooter","Car"])
+        payment=st.selectbox("Payment Method",["Cash on Delivery","bKash","Card"])
+        slot=st.selectbox("Delivery Time",["As soon as possible","In 1 hour","In 2 hours","Tonight 8 PM"])
+        note=st.text_input("Note for Courier (optional)")
         if st.button("✅ Place Order",use_container_width=True):
             X=pd.DataFrame([{"Distance_km":distance,"Weather":weather,"Traffic_Level":traffic,
                 "Time_of_Day":"Evening","Vehicle_Type":vehicle,"Preparation_Time_min":prep_max,
                 "Courier_Experience_yrs":4}])
             eta=float(model.predict(X)[0])
-            fee=40+distance*8+(30 if traffic=="High" else 15 if traffic=="Medium" else 0)
+            fee=0 if promo.strip().upper()=="FREEDEL" else 40+distance*8+(30 if traffic=="High" else 15 if traffic=="Medium" else 0)
             st.session_state.order={"customer":customer,"address":address,"eta":eta,"fee":fee,
-                "total":total+fee,"items":dict(st.session_state.cart),"distance":distance}
-            st.session_state.cart={}
+                "total":total-discount+fee,"payment":payment,"slot":slot,"note":note,"items":dict(st.session_state.cart),"distance":distance}
+            st.session_state.history.append(st.session_state.order); st.session_state.cart={}
             st.success("Order placed! Track Order tab e dekho 🛵")
 
 with tab3:
@@ -74,7 +94,10 @@ with tab3:
         st.markdown(f'<div class="big">{o["eta"]:.0f} min</div>',unsafe_allow_html=True)
         st.write(f"**{o['customer']}** · {o['address']} · {o['distance']} km")
         st.write("Items:", ", ".join(f"{k} ×{v}" for k,v in o["items"].items()))
-        c1,c2=st.columns(2); c1.metric("Delivery Fee",f"৳{o['fee']:.0f}"); c2.metric("Total to Pay",f"৳{o['total']:.0f}")
+        c1,c2,c3=st.columns(3); c1.metric("Delivery Fee",f"৳{o['fee']:.0f}"); c2.metric("Total to Pay",f"৳{o['total']:.0f}"); c3.metric("Payment",o.get("payment","Cash"))
+        st.write(f"🕐 {o.get('slot','')}  ·  📝 {o.get('note','') or 'No note'}")
+        st.map(pd.DataFrame({"lat":[23.6238,23.6300],"lon":[90.5000,90.5100]}))
+        st.caption("📍 Restaurant → Your location (demo map)")
         steps=["✅ Order confirmed","👨‍🍳 Restaurant preparing","🛵 Courier picked up","📍 On the way","🏠 Delivered"]
         stage=st.slider("Order Status (demo)",0,4,2)
         for i,s in enumerate(steps):
@@ -82,4 +105,9 @@ with tab3:
         st.progress((stage+1)/5)
         if o["eta"]>60: st.error("⚠️ Delivery late hote pare — traffic/weather kharap.")
         else: st.success("✅ Delivery time moto pouchabe.")
+if st.session_state.history:
+    st.subheader("🧾 Order History")
+    for h in reversed(st.session_state.history):
+        st.write(f"Order: {', '.join(h['items'])} · ৳{h['total']:.0f} · ETA {h['eta']:.0f} min · {h['address']}")
+if st.session_state.fav: st.write("❤️ Favorites:", ", ".join(st.session_state.fav))
 st.caption("FoodDash · ETA powered by Machine Learning model trained on food delivery data")
