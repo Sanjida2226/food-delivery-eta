@@ -37,8 +37,9 @@ if "order" not in st.session_state: st.session_state.order = None
 if "history" not in st.session_state: st.session_state.history = []
 if "fav" not in st.session_state: st.session_state.fav = set()
 
-tab1, tab2, tab3 = st.tabs(["🏠 Home / Menu","🛒 Cart & Checkout","🛵 Track Order"])
+tab1, tab2, tab3, tab4 = st.tabs(["🏠 Home / Menu","🛒 Cart & Checkout","🛵 Track Order","👤 Profile & Help"])
 with tab1:
+    st.info("🎉 Offer: FOOD10 = 10% off · FREEDEL = Free delivery · First order e special discount!")
     st.subheader("Popular Restaurants Near You")
     restaurants = sorted(set(m[1] for m in MENU))
     picked = st.selectbox("🔍 Search food or restaurant", [""] + restaurants + sorted(set(m[0] for m in MENU)),
@@ -55,7 +56,7 @@ with tab1:
     cols = st.columns(4)
     for i,(name,rest,price,prep,category) in enumerate(items):
         with cols[i%4]:
-            st.markdown(f'<div class="card"><h3>{name}</h3><p>{rest}</p><p class="price">৳{price}</p><p>⏱️ Prep {prep} min</p></div>', unsafe_allow_html=True)
+            st.markdown(f'<div class="card"><h3>{name}</h3><p>{rest}</p><p class="price">৳{price}</p><p>⭐ 4.{abs(hash(name))%5+4} rating · ⏱️ Prep {prep} min</p></div>', unsafe_allow_html=True)
             qty = st.number_input("Qty",1,10,1,key=f"qty{name}")
             if st.button(f"Add to Cart", key=f"add{name}"):
                 st.session_state.cart[name] = st.session_state.cart.get(name,0)+int(qty)
@@ -77,6 +78,7 @@ with tab2:
         promo = st.text_input("Promo Code (try FOOD10 / FREEDEL)")
         discount = round(total*0.10) if promo.strip().upper()=="FOOD10" else 0
         if discount: st.success(f"Promo applied! ৳{discount} discount")
+        if st.button("🗑️ Clear Cart"): st.session_state.cart={}; st.rerun()
         st.markdown(f"### Subtotal: ৳{total}  ·  Discount: ৳{discount}  ·  Payable: ৳{total-discount}")
         st.subheader("📍 Delivery Details")
         customer=st.text_input("Your Name","Sanjida")
@@ -124,4 +126,18 @@ if st.session_state.history:
     for h in reversed(st.session_state.history):
         st.write(f"Order: {', '.join(h['items'])} · ৳{h['total']:.0f} · ETA {h['eta']:.0f} min · {h['address']}")
 if st.session_state.fav: st.write("❤️ Favorites:", ", ".join(st.session_state.fav))
+with tab4:
+    st.subheader("👤 My Profile")
+    st.write("**Name:** Sanjida Akter")
+    st.write("**Address:** Chashara, Narayanganj")
+    st.write(f"**Total Orders:** {len(st.session_state.history)}")
+    st.write(f"**Favorites:** {', '.join(st.session_state.fav) if st.session_state.fav else 'None yet'}")
+    if st.session_state.history and st.button("🔁 Reorder Last Order"):
+        st.session_state.cart = dict(st.session_state.history[-1]["items"]); st.success("Last order cart e add hoise!")
+    st.subheader("💬 Help / FAQ")
+    st.write("**Delivery late hole?** Track Order tab e status dekho.")
+    st.write("**Promo code?** FOOD10 ar FREEDEL use koro.")
+    st.write("**Payment?** Cash, bKash, Card — sob chole.")
+    msg = st.text_input("Support e message dao")
+    if st.button("Send Message") and msg: st.success("Message pathano hoise! Support team reply dibe.")
 st.caption("FoodDash · ETA powered by Machine Learning model trained on food delivery data")
