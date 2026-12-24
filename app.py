@@ -3,13 +3,18 @@ import streamlit as st, pandas as pd, joblib, time
 st.set_page_config(page_title="FoodDash — Order Food", page_icon="🍔", layout="wide")
 st.markdown("""
 <style>
-.stApp{background:#fff8f0;color:#222}
-.hero{background:linear-gradient(90deg,#ff512f,#ff9966);padding:26px;border-radius:22px;color:white;text-align:center;box-shadow:0 12px 30px rgba(255,81,47,.35)}
-.hero h1{margin:0;font-size:44px}
-.card{background:white;padding:18px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.10);margin-bottom:14px;border:1px solid #ffe1d6}
-.price{color:#e63946;font-weight:800;font-size:20px}
-.big{font-size:54px;font-weight:900;color:#ff512f;text-align:center}
-div.stButton>button{background:#ff512f;color:white;border:0;border-radius:12px;font-weight:700}
+.stApp{background:linear-gradient(135deg,#fff1e6,#ffe4ec 45%,#e3f2fd);color:#222}
+.hero{background:linear-gradient(135deg,#ff512f,#dd2476 60%,#7b2ff7);padding:34px;border-radius:28px;color:white;text-align:center;box-shadow:0 25px 50px rgba(221,36,118,.45),inset 0 2px 0 rgba(255,255,255,.5);transform:perspective(900px) rotateX(4deg);animation:float 3.5s ease-in-out infinite}
+@keyframes float{0%,100%{transform:perspective(900px) rotateX(4deg) translateY(0)}50%{transform:perspective(900px) rotateX(2deg) translateY(-8px)}}
+.hero h1{margin:0;font-size:52px;text-shadow:0 4px 0 rgba(0,0,0,.18),0 10px 24px rgba(0,0,0,.35)}
+.card{background:linear-gradient(160deg,#ffffff,#fff5ee);padding:20px;border-radius:22px;box-shadow:0 18px 35px rgba(0,0,0,.16),inset 0 1px 0 #fff;margin-bottom:16px;border:1px solid #ffd9c7;transition:transform .25s ease,box-shadow .25s ease;transform-style:preserve-3d}
+.card:hover{transform:perspective(700px) rotateY(-6deg) rotateX(5deg) translateY(-8px) scale(1.03);box-shadow:0 30px 55px rgba(255,81,47,.35)}
+.card h3{font-size:24px;text-shadow:0 2px 0 #ffe1d6}
+.price{color:#e63946;font-weight:900;font-size:24px;text-shadow:0 2px 0 #ffd6da}
+.big{font-size:60px;font-weight:900;color:#ff512f;text-align:center;text-shadow:0 4px 0 #ffd9c7,0 12px 24px rgba(255,81,47,.35)}
+div.stButton>button{background:linear-gradient(180deg,#ff7a45,#ff512f);color:white;border:0;border-radius:14px;font-weight:800;box-shadow:0 8px 0 #c93a1d,0 16px 28px rgba(255,81,47,.4);transition:all .15s}
+div.stButton>button:hover{transform:translateY(-3px);box-shadow:0 11px 0 #c93a1d,0 20px 32px rgba(255,81,47,.45)}
+div.stButton>button:active{transform:translateY(5px);box-shadow:0 3px 0 #c93a1d}
 </style>
 <div class="hero"><h1>🍔 FoodDash</h1><p>Order food · Track delivery · Smart ETA prediction</p></div>
 """, unsafe_allow_html=True)
