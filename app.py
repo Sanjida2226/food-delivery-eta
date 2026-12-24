@@ -35,7 +35,10 @@ if "fav" not in st.session_state: st.session_state.fav = set()
 tab1, tab2, tab3 = st.tabs(["🏠 Home / Menu","🛒 Cart & Checkout","🛵 Track Order"])
 with tab1:
     st.subheader("Popular Restaurants Near You")
-    search = st.text_input("🔍 Search food or restaurant")
+    restaurants = sorted(set(m[1] for m in MENU))
+    picked = st.selectbox("🔍 Search food or restaurant", [""] + restaurants + sorted(set(m[0] for m in MENU)),
+        format_func=lambda x: "Type / select restaurant or food..." if x=="" else x)
+    search = picked
     cats = ["All"] + sorted(set(m[4] for m in MENU))
     cat = st.selectbox("Category", cats)
     sort = st.selectbox("Sort by", ["Popular","Price: Low to High","Price: High to Low","Fastest Prep"])
